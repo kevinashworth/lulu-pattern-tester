@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LuLu endpoint-pattern tester</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simpledotcss@2.3.7/simple.min.css">
+  <style>
+    /* ---- same look as index.html (copied verbatim) ---- */
+
+    :root {
+      color-scheme: light dark;
+      --ok: #1a7f37;
+      --no: #888;
+      --err: #cf222e;
+      --bg2: rgba(127, 127, 127, .12);
+    }
+
+    body {
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 860px;
+      margin: 2em auto;
+      padding: 0 1em;
+    }
+
+    h1 {
+      font-size: 1.5em;
+      margin-bottom: .2em;
+    }
+
+    h2 {
+      font-size: 1.15em;
+      margin-top: 2em;
+      border-bottom: 1px solid var(--bg2);
+      padding-bottom: .2em;
+    }
+
+    .sub {
+      color: var(--no);
+      margin-top: 0;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin: 1em 0 .3em;
+    }
+
+    input[type=text],
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      font: 14px/1.4 ui-monospace, Menlo, monospace;
+      padding: .5em;
+      border: 1px solid #999;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+    }
+
+    textarea {
+      min-height: 9em;
+      resize: vertical;
+    }
+
+    .modes label {
+      display: inline;
+      font-weight: normal;
+      margin-right: 1.5em;
+    }
+
+    .presets button {
+      font: 13px ui-monospace, Menlo, monospace;
+      margin: 0 .4em .4em 0;
+      padding: .3em .6em;
+      border-radius: 6px;
+      border: 1px solid #999;
+      background: var(--bg2);
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .presets button:hover {
+      border-color: currentColor;
+    }
+
+    .presets button.active {
+      border-color: var(--ok);
+      background: rgba(26, 127, 55, .18);
+      font-weight: 700;
+    }
+
+    code,
+    .mono {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 13.5px;
+    }
+
+    code {
+      background: var(--bg2);
+      padding: .1em .3em;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--bg2);
+      padding: .6em .8em;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    #info {
+      background: var(--bg2);
+      padding: .6em .8em;
+      border-radius: 6px;
+      margin-top: 1em;
+    }
+
+    #info div {
+      margin: .15em 0;
+    }
+
+    .err {
+      color: var(--err);
+      font-weight: 600;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: .8em;
+    }
+
+    td {
+      padding: .25em .6em;
+      border-bottom: 1px solid var(--bg2);
+      vertical-align: top;
+    }
+
+    td.res {
+      width: 5.5em;
+      font-weight: 700;
+    }
+
+    td.via {
+      color: var(--no);
+      font-size: 13px;
+    }
+
+    .m {
+      color: var(--ok);
+    }
+
+    .n {
+      color: var(--no);
+    }
+
+    .note {
+      background: rgba(212, 167, 44, .12);
+      border-left: 4px solid #d4a72c;
+      border-radius: 0 6px 6px 0;
+      font-size: smaller;
+      margin-top: 1.5em;
+      padding: .7em 1em;
+    }
+
+    .note p {
+      margin: .3em 0 0;
+    }
+
+    ul {
+      padding-left: 1.3em;
+    }
+
+    li {
+      margin: .3em 0;
+    }
+
+    /* ---- undo Simple.css defaults that index.html doesn't have (keeps the look identical) ---- */
+    body {
+      display: block;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    h1,
+    h2 {
+      line-height: 1.2;
+    }
+
+    input[type=text],
+    textarea {
+      margin: 0;
+      max-width: none;
+      display: block;
+    }
+
+    .modes input[type=radio] {
+      all: revert;
+    }
+
+    .presets button {
+      line-height: normal;
+    }
+
+    .presets button:enabled:hover {
+      background: var(--bg2);
+    }
+
+    .presets button.active:enabled:hover {
+      background: rgba(26, 127, 55, .18);
+    }
+
+    td {
+      border: 0;
+      border-bottom: 1px solid var(--bg2);
+    }
+
+    tr:nth-child(even) {
+      background: none;
+    }
+
+    table {
+      margin-bottom: 0;
+    }
+
+    code,
+    pre {
+      color: inherit;
+    }
+
+    pre {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    input[type=text]:focus,
+    textarea:focus {
+      outline: revert;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>LuLu endpoint-pattern tester</h1>
+  <p class="sub">Type a "Remote address/domain" pattern and see which "Test names" it matches, the same way LuLu's rule
+    engine does. Use the presets, or enter your own values.</p>
+
+  <!-- the interactive part is rendered here by Preact (see the script below) -->
+  <div id="app"></div>
+
+  <div class="note">
+    <strong>Note on regex flavor</strong>
+    <p>This page uses JavaScript regexes while LuLu uses ICU (<code>NSRegularExpression</code>). They agree on everyday
+      syntax (<code>. * + ? | ( ) [ ] \. \d</code>, etc.), but ICU-only features such as <code>\Q…\E</code> or
+      possessive quantifiers (<code>a*+</code>) aren't supported here. For anything unusual, test the rule in LuLu
+      itself.</p>
+  </div>
+
+  <h2>How LuLu matches the remote address</h2>
+  <ul>
+    <li><strong>Regexes are anchored.</strong> With the regex box ticked, LuLu compiles
+      <code>^(?:<em>pattern</em>)$</code>, so the pattern must match the <em>whole</em> name. <code>zoom\.us</code>
+      matches only <code>zoom.us</code>, not <code>foofizz.zoom.us</code>. Use <code>.*\.zoom\.us</code> for subdomains
+      only, or <code>(.+\.)?zoom\.us</code> for the domain plus its subdomains. Remember to escape dots: an unescaped
+      <code>.</code> matches any character.
+    </li>
+    <li><strong>Several names are checked; a match on any one counts.</strong> For each connection LuLu compares the
+      pattern against: the full URL (when the flow has one), the URL's host, the endpoint hostname, and the remote
+      hostname (macOS 11+). In this tester, a line that parses as a URL is also tested by its host.</li>
+    <li><strong>Wildcard shortcut (box unticked).</strong> If the text contains <code>*</code>, it's treated as a glob:
+      literal parts are escaped, each <code>*</code> becomes <code>.*</code>, and the result is anchored.
+      <code>*.zoom.us</code> becomes <code>^.*\.zoom\.us$</code>. A lone <code>*</code> (or an empty field) means "any
+      endpoint".
+    </li>
+    <li><strong>Case.</strong> Regexes and globs are <em>case-sensitive</em>. Exact matches (box unticked, no
+      <code>*</code>) are <em>case-insensitive</em>.
+    </li>
+    <li><strong>Invalid regexes are rejected</strong> when you save the rule.</li>
+    <li><strong>See which names LuLu actually sees</strong> by streaming its debug log while you make the connection:
+      <pre>log stream --level debug --predicate 'subsystem == "com.objective-see.lulu"' | grep -i "checking"</pre>
+    </li>
+  </ul>
+
+  <script type="module">
+    import { h, render } from 'https://esm.sh/preact@11.2.0';
+    import { useState } from 'https://esm.sh/preact@11.2.0/hooks';
+    import htm from 'https://esm.sh/htm@3.1.1';
+    const html = htm.bind(h);   // JSX-like templates without a build step
+
+    // ---- LuLu matching logic (same as index.html) ----
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&');
+
+    // returns {kind, desc, test(name)->bool} or {error}
+    function build(raw, regexBox) {
+      const p = raw.length ? raw : '*';                 // blank -> '*' (VALUE_ANY)
+      if (regexBox) {                                    // AddRuleWindowController.m + Rule.m compiledEndpointRegex
+        try { new RegExp(p); } catch (e) { return { error: 'Invalid regex (LuLu would refuse to save): ' + e.message }; }
+        const re = new RegExp('^(?:' + p + ')$');
+        return { kind: 'regex (case-sensitive)', eff: re.source, test: n => re.test(n) };
+      }
+      if (p === '*') return { kind: 'any endpoint', eff: '*', test: () => true };
+      if (p.includes('*')) {                             // utilities.m regexFromGlob
+        const re = new RegExp('^' + p.split('*').map(esc).join('.*') + '$');
+        return { kind: 'glob (case-sensitive)', eff: re.source, test: n => re.test(n) };
+      }
+      const lc = p.toLowerCase();                        // Rules.m caseInsensitiveCompare
+      return { kind: 'exact (case-insensitive)', eff: p, test: n => n.toLowerCase() === lc };
+    }
+
+    // names LuLu would compare for this line: the line itself, plus the URL host if it's a URL
+    function candidates(line) {
+      const c = [line];
+      if (/^[a-z][a-z0-9+.-]*:\/\//i.test(line)) {
+        try { const h = new URL(line).hostname; if (h && h !== line) c.push(h); } catch (e) { }
+      }
+      return c;
+    }
+
+
+
+    // ---- data ----
+    const PRESETS = [
+      { pattern: String.raw`(.+\.)?zoom\.us`, regex: true },
+      { pattern: String.raw`.*\.zoom\.us`, regex: true },
+      { pattern: String.raw`zoom\.us`, regex: true },
+      { pattern: '*.zoom.us', regex: false, label: 'glob' },
+      { pattern: '*zoom.us', regex: false, label: 'glob' },
+      { pattern: String.raw`foo(fizz|buzz)\.zoom\.us`, regex: true },
+      { pattern: 'FOOBUZZ.ZOOM.US', regex: false, label: 'exact' },
+    ];
+
+    const DEFAULT_NAMES = [
+      'zoom.us',
+      'foofizz.zoom.us',
+      'foobuzz.zoom.us',
+      'https://foobuzz.zoom.us/path',
+      'zoom.us.evil.com',
+      'notzoom.us',
+    ].join('\n');
+
+    // ---- UI ----
+    function Results({ result, names }) {
+      if (result.error) return html`<div id="info"><div><span class="err">${result.error}</span></div></div>`;
+      const rows = names.split('\n').map(s => s.trim()).filter(Boolean)
+        .map(name => ({ name, hit: candidates(name).find(result.test) }));
+      return html`
+        <div id="info">
+          <div><strong>Match type:</strong> ${result.kind}</div>
+          <div><strong>Effective pattern:</strong> <span class="mono">${result.eff}</span></div>
+        </div>
+        <table id="out">
+          ${rows.map(({ name, hit }) => html`
+            <tr>
+              <td class="res ${hit ? 'm' : 'n'}">${hit ? 'MATCH' : 'no'}</td>
+              <td class="mono">${name}</td>
+              <td class="via">${hit && hit !== name ? 'via host ' + hit : ''}</td>
+            </tr>`)}
+        </table>`;
+    }
+
+    function App() {
+      const [pattern, setPattern] = useState(PRESETS[0].pattern);
+      const [regexBox, setRegexBox] = useState(true);
+      const [names, setNames] = useState(DEFAULT_NAMES);
+
+      return html`
+        <div class="presets">
+          <strong>Presets:</strong>${' '}
+          ${PRESETS.map(p => html`
+            <button key=${p.pattern} class=${pattern === p.pattern ? 'active' : ''}
+              onClick=${() => { setPattern(p.pattern); setRegexBox(p.regex); }}>
+              ${p.pattern}${p.label ? ` (${p.label})` : ''}
+            </button>`)}
+        </div>
+
+        <label for="pat">Remote address/domain</label>
+        <input type="text" id="pat" value=${pattern} onInput=${e => setPattern(e.currentTarget.value)}
+          spellcheck="false" autocomplete="off" />
+
+        <div class="modes" style="margin-top:.6em">
+          <label><input type="radio" name="mode" checked=${regexBox} onChange=${() => setRegexBox(true)} /> Regex box ticked</label>
+          <label><input type="radio" name="mode" checked=${!regexBox} onChange=${() => setRegexBox(false)} /> Regex box unticked</label>
+        </div>
+
+        <label for="names">Test names (one per line)</label>
+        <textarea id="names" spellcheck="false" value=${names} onInput=${e => setNames(e.currentTarget.value)}></textarea>
+
+        <${Results} result=${build(pattern, regexBox)} names=${names} />`;
+    }
+
+    render(html`<${App} />`, document.getElementById('app'));
+  </script>
+</body>
+
+</html>
